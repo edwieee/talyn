@@ -99,7 +99,7 @@ src/
     error.tsx                Error recovery
   components/
     job-board.tsx            Search, filters, results, and application links
-    character-field.tsx      Decorative character background
+    landing-hero.tsx         Landing hero and entry link to the job board
   lib/
     feeds.ts                 Server-side provider requests and caching
     jobs.ts                  Company registry, normalization, and filtering

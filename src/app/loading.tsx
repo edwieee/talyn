@@ -1,5 +1,17 @@
-import { CharacterField } from "@/components/character-field";
+import { LandingHero } from "@/components/landing-hero";
 
 export default function Loading() {
-  return <><CharacterField /><main className="page-container"><header className="hero"><h1>Curated AI engineering roles<br className="desktop-break" /> at AI companies</h1><p>AI application, agent, and LLM engineering positions at the world’s leading artificial intelligence teams and companies.</p></header><section className="loading-board" role="status" aria-live="polite"><span className="loading-dot" /> Finding the latest AI engineering roles…</section></main></>;
+  return (
+    <>
+      <a className="skip-link" href="#jobs">Skip to jobs</a>
+      <main>
+        <LandingHero />
+        <div id="jobs" className="page-container listings-container" tabIndex={-1}>
+          <section className="loading-board" role="status">
+            <span className="loading-dot" /> Finding the latest AI engineering roles…
+          </section>
+        </div>
+      </main>
+    </>
+  );
 }
