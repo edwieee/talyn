@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Icon } from "./icon";
+import { HeroButton } from "./hero-button";
 import localFont from "next/font/local";
 import styles from "./landing-hero.module.css";
 
@@ -19,9 +18,7 @@ export function LandingHero() {
           Discover engineering roles building AI applications, agents, and language models.
           Search openings from AI teams and apply directly with the company.
         </p>
-        <Link className={styles.action} href="/roles" prefetch={false}>
-          Browse roles <Icon name="right" />
-        </Link>
+        <HeroButton />
       </div>
     </header>
   );

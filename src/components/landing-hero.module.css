@@ -52,9 +52,15 @@
 }
 
 .action {
+  --button-bg: #1b1918;
+  --button-bg-hover: #332e2b;
+  --button-bg-pressed: #332e2b;
+  --button-fg: #ffffff;
+  --focus: #222222;
   display: inline-flex;
   align-items: center;
   gap: 14px;
+  height: auto;
   min-height: 48px;
   margin-top: clamp(1.75rem, 4.5vh, 2.5rem);
   padding: 0 22px;
@@ -66,11 +72,17 @@
   font-weight: 500;
 }
 
-.action:hover { background: #332e2b; }
+.action:hover,
+.action[data-hovered="true"],
+.action:active,
+.action[data-pressed="true"] {
+  background: #332e2b;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .action span { transition: transform 180ms ease; }
-  .action:hover span { transform: translateX(3px); }
+  .action:hover span,
+  .action[data-hovered="true"] span { transform: translateX(3px); }
 }
 
 @media (max-width: 600px) {

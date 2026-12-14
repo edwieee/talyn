@@ -11,6 +11,8 @@
     "test": "node --experimental-strip-types --test tests/jobs.test.ts"
   },
   "dependencies": {
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
     "motion": "^15.0.2",
     "next": "16.4.6",
     "react": "19.3.1",
