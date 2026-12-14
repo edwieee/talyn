@@ -154,3 +154,17 @@ test("relative dates distinguish today, yesterday, weeks and missing dates", () 
   assert.equal(relativeDate("2026-09-10T12:00:00Z", now), "5w+ ago");
   assert.equal(relativeDate(null, now), "—");
 });
+
+test("role focus and posting recency filters combine cleanly with search", () => {
+  const base = normalizeFeed({ jobs: [posting] }, company, now).jobs[0];
+  const agentRecent = { ...base, id: "agent-recent", title: "Software Engineer, Agents", publishedAt: "2026-11-19T06:00:00.000Z" };
+  const llmWeek = { ...base, id: "llm-week", title: "Staff LLM Engineer", publishedAt: "2026-11-14T12:00:00.000Z" };
+  const olderUndated = { ...base, id: "undated", title: "Applied AI Engineer", publishedAt: null };
+  const jobs = [agentRecent, llmWeek, olderUndated];
+
+  assert.deepEqual(filterJobs(jobs, "", false, [], { focuses: ["agents"], now }).map(j => j.id), ["agent-recent"]);
+  assert.deepEqual(filterJobs(jobs, "", false, [], { focuses: ["llm", "leadership"], now }).map(j => j.id), ["llm-week"]);
+  assert.deepEqual(filterJobs(jobs, "", false, [], { posted: "today", now }).map(j => j.id), ["agent-recent"]);
+  assert.deepEqual(filterJobs(jobs, "", false, [], { posted: "week", now }).map(j => j.id), ["agent-recent", "llm-week"]);
+  assert.deepEqual(filterJobs(jobs, "Staff", false, [], { posted: "week", focuses: ["leadership"], now }).map(j => j.id), ["llm-week"]);
+});

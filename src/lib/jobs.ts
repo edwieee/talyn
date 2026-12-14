@@ -138,11 +138,64 @@ export function combineFeeds(results: PromiseSettledResult<FeedSnapshot>[], now 
   };
 }
 
-export function filterJobs(jobs: Job[], query: string, remoteOnly: boolean, companies: string[]): Job[] {
+export type RoleFocus = "agents" | "applied" | "llm" | "leadership";
+export type PostedWindow = "all" | "today" | "week" | "month";
+
+export interface JobFilterOptions {
+  focuses?: RoleFocus[];
+  posted?: PostedWindow;
+  now?: Date;
+}
+
+export const ROLE_FOCUSES: { id: RoleFocus; label: string }[] = [
+  { id: "agents", label: "Agents" },
+  { id: "applied", label: "Applied & Product" },
+  { id: "llm", label: "LLM & GenAI" },
+  { id: "leadership", label: "Staff & Lead" },
+];
+
+export const POSTED_WINDOWS: { id: PostedWindow; label: string; shortLabel: string; days: number | null }[] = [
+  { id: "all", label: "Anytime", shortLabel: "All", days: null },
+  { id: "today", label: "Last 24 hours", shortLabel: "Today", days: 1 },
+  { id: "week", label: "Last 7 days", shortLabel: "7d", days: 7 },
+  { id: "month", label: "Last 30 days", shortLabel: "30d", days: 30 },
+];
+
+export function matchesRoleFocus(title: string, focus: RoleFocus): boolean {
+  switch (focus) {
+    case "agents":
+      return /\b(agent|agents|agentic)\b/i.test(title);
+    case "applied":
+      return /\b(applied|forward[- ]deployed|product|application|applications|full[- ]stack|solutions)\b/i.test(title);
+    case "llm":
+      return /\b(llm|llms|generative|genai)\b/i.test(title);
+    case "leadership":
+      return /\b(manager|lead|staff|principal|director|head)\b/i.test(title);
+  }
+}
+
+export function filterJobs(
+  jobs: Job[],
+  query: string,
+  remoteOnly: boolean,
+  companies: string[],
+  options: JobFilterOptions = {},
+): Job[] {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const { focuses = [], posted = "all", now = new Date() } = options;
+  const windowConfig = POSTED_WINDOWS.find(item => item.id === posted);
+  const maxAgeMs = windowConfig?.days != null ? windowConfig.days * 86_400_000 : null;
+  const nowMs = now.getTime();
+
   return jobs.filter(job => {
     if (remoteOnly && job.workplace !== "Remote") return false;
     if (companies.length && !companies.includes(job.companyId)) return false;
+    if (focuses.length && !focuses.some(focus => matchesRoleFocus(job.title, focus))) return false;
+    if (maxAgeMs !== null) {
+      if (!job.publishedAt) return false;
+      const publishedMs = Date.parse(job.publishedAt);
+      if (!Number.isFinite(publishedMs) || nowMs - publishedMs > maxAgeMs) return false;
+    }
     const haystack = `${job.title} ${job.company} ${job.locations.join(" ")} ${job.workplace === "OnSite" ? "on-site" : job.workplace}`.toLowerCase();
     return terms.every(term => haystack.includes(term));
   });
